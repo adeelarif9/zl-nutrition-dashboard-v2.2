@@ -347,7 +347,7 @@
           </div>
           <ul class="cl-items">
             <li><span class="label">Vue d'ensemble / Overview</span> <span class="detail">— summary stat cards, outcomes table, admission trend, program flow, supplement gap</span></li>
-            <li><span class="label">Chargement fichiers / File upload</span> <span class="detail">— drag-and-drop CommCare .xlsx; multi-file merge; sessionStorage persistence</span></li>
+            <li><span class="label">Chargement fichiers / File upload</span> <span class="detail">— drag-and-drop CommCare .xlsx; multi-file merge; local IndexedDB persistence</span></li>
             <li><span class="label">Navigation / Nav</span> <span class="detail">— bilingual (FR/EN) sticky nav bar across all pages</span></li>
           </ul>
         </div>
@@ -358,6 +358,7 @@
 
 </div><!-- /info-wrap -->
 
+<script src="js/storage.js"></script>
 <script src="js/shared.js"></script>
 <script>
   document.getElementById('nav-container').innerHTML = buildNav('info');
@@ -373,12 +374,10 @@
   });
 
   // Populate loaded files
-  (function() {
-    const raw = sessionStorage.getItem('pih_nutrition_data');
+  (async function() {
     const el = document.getElementById('files-content');
-    if (!raw) return;
-    let d;
-    try { d = JSON.parse(raw); } catch(e) { return; }
+    const d = await loadDashboardData();
+    if (!d) return;
     const m = d.meta || {};
     const files = m.files || [];
     const loadedAt = m.loadedAt ? new Date(m.loadedAt).toLocaleString('fr-FR') : '—';

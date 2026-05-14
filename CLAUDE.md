@@ -35,12 +35,12 @@ Other HTML files (`chw.html`, `clinical.html`, `supervisor.html`, `nextsteps.htm
 
 ### Data flow
 
-1. **`index.html`** — User drops one or more CommCare `.xlsx` export files. `parser.js` parses them client-side using SheetJS (`xlsx@0.18.5` from CDN). The parsed data object is stored in `sessionStorage` as `pih_nutrition_data`.
-2. **`analytics.html`**, **`profiles.html`**, **`pathways.html`** — All three read `pih_nutrition_data` from `sessionStorage` on load, and render their respective sections using `analytics.js`.
+1. **`index.html`** — User drops one or more CommCare `.xlsx` export files. `parser.js` parses them client-side using SheetJS (`xlsx@0.18.5` from CDN). The parsed data object is stored locally in IndexedDB via `storage.js`.
+2. **`analytics.html`**, **`profiles.html`**, **`pathways.html`**, **`compare.html`** — These pages read the locally stored dashboard data on load, and render their respective sections.
 
-If `sessionStorage` is full (large files), the upload page truncates to 5,000 cases as a fallback.
+`sessionStorage` is retained only as a small-data/backward-compatibility fallback. Large datasets should use IndexedDB, which remains local to the user's browser/profile.
 
-### sessionStorage data shape
+### Stored dashboard data shape
 
 ```js
 {
@@ -73,6 +73,7 @@ Most render functions work on a flat **episodes** array (one entry per program e
 ### JS files
 
 - **`js/parser.js`** — Parses raw CommCare `.xlsx` workbooks. Entry point: `parseFiles(fileList)` → returns `{ meta, cases, suppMonthly, dqReport }`. Handles multi-file merging (deduplicates by `formid`). Expected sheets: `Enregistrement`, `Visite PNS`, `Visite PTA`, `Visite USN`, `Exeat PNS`, `Exeat PTA`, `Exeat USN`, `Dictionnaire`. Cases keyed by `form.case.@case_id`.
+- **`js/storage.js`** — Local-only data persistence using IndexedDB. Entry points: `saveDashboardData(data)`, `loadDashboardData()`, `clearDashboardData()`. Requests persistent browser storage when available and falls back to `sessionStorage` only when IndexedDB is unavailable.
 - **`js/analytics.js`** — All rendering logic for the three analytics pages. Shared via `<script src="js/analytics.js">` on each page. Key functions:
   - `getFilters()` → `{ range, site, typeIntervention }` — reads all three filter controls from the date-bar
   - `populateSiteFilter(cases)` — populates `#filter-site` dropdown from case data; called in `init()`
@@ -95,7 +96,7 @@ Most render functions work on a flat **episodes** array (one entry per program e
   - `renderDataQuality(dqReport, episodes)` — missing/implausible value cards + outlier LOS and visit count cards
   - `generateReport(dashData, filters, episodes)` — opens a new printable HTML tab with summary stats, outcomes, site performance, and DQ summary
   - `exportCSV(rows, filename)` / `episodesToCSV(episodes)` / `sitePerformanceToCSV(episodes)` — CSV export. `render()` wires `#export-btn`, `#outcomes-export-btn`, `#site-export-btn`, and `#report-btn` after each render.
-- **`js/compare.js`** — Side-by-side comparison page logic. Loads the same `sessionStorage` dashboard data, reuses `getFilters()` and `getFilteredEpisodes()`, groups filtered episodes by the selected dimension, computes comparison metrics, renders the comparison table/charts, and exports comparison rows as CSV.
+- **`js/compare.js`** — Side-by-side comparison page logic. Loads the same locally stored dashboard data, reuses `getFilters()` and `getFilteredEpisodes()`, groups filtered episodes by the selected dimension, computes comparison metrics, renders the comparison table/charts, and exports comparison rows as CSV.
 - **`js/data.js`** — Synthetic demo/fallback data (not used when real CommCare data is loaded).
 - **`js/shared.js`** — `buildNav(activeId)` (4-link nav), `programTag`, `progressBar`, `renderBarChart`.
 
@@ -113,8 +114,8 @@ The exception is `renderSummaryStats`, which also has this guard. Without it, a 
 
 ### init() and render() flow
 
-`analytics.js` runs `init()` on `DOMContentLoaded`. `init()`:
-1. Loads data from `sessionStorage`
+`analytics.js` runs async `init()` on `DOMContentLoaded`. `init()`:
+1. Loads data from IndexedDB via `loadDashboardData()`
 2. If no data → shows `#no-data-banner`, hides `#analytics-content`, returns
 3. If data → populates `#data-meta` in the date bar, shows `#analytics-content`, calls `initDateControls()`, activates the "Tout / All" quick-date button as default, then calls `render()`
 
@@ -151,7 +152,7 @@ Key layout classes:
 - `.nav` — top nav bar (`position:sticky; top:0; height:52px`). Injected into `#nav-container` via JS. Note: `.nav` is sticky within `#nav-container` which is only as tall as the nav itself, so in practice the nav scrolls away on long pages.
 - `.data-table` — styled table used for outcomes and site performance
 - `.dq-grid-inner` / `.dq-card` — data quality grid cards
-- `.no-data-banner` — full-page empty state shown when sessionStorage has no data
+- `.no-data-banner` — full-page empty state shown when no local dashboard data is available
 
 ## Key conventions
 

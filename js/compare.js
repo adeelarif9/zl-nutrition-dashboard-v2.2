@@ -238,16 +238,40 @@ function compareRender() {
 function initCompareControls() {
   ['compare-dimension', 'compare-program', 'compare-min-n', 'compare-sort',
    'date-start', 'date-end', 'filter-site', 'filter-type', 'filter-sex', 'filter-age']
-    .forEach(id => document.getElementById(id)?.addEventListener('change', compareRender));
+    .forEach(id => {
+      document.getElementById(id)?.addEventListener('change', () => {
+        if (id === 'date-start' || id === 'date-end') {
+          document.querySelectorAll('.date-quick-btn').forEach(b => b.classList.remove('active'));
+        }
+        compareRender();
+      });
+    });
 
   document.querySelectorAll('.date-quick-btn').forEach(btn => {
-    btn.addEventListener('click', compareRender);
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.date-quick-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+
+      const days = btn.dataset.days;
+      if (days === 'all') {
+        document.getElementById('date-start').value = '';
+        document.getElementById('date-end').value = '';
+      } else {
+        const end = new Date();
+        const start = new Date();
+        start.setDate(start.getDate() - parseInt(days, 10));
+        document.getElementById('date-start').value = start.toISOString().slice(0, 10);
+        document.getElementById('date-end').value = end.toISOString().slice(0, 10);
+      }
+
+      compareRender();
+    });
   });
 }
 
-function initCompare() {
+async function initCompare() {
   if (!document.getElementById('compare-table-body')) return;
-  _compareData = loadDashboardData();
+  _compareData = await loadDashboardData();
 
   if (!_compareData) {
     document.getElementById('no-data-banner').style.display = 'block';
@@ -258,6 +282,7 @@ function initCompare() {
   document.getElementById('analytics-content').style.display = 'block';
   populateSiteFilter(_compareData.cases);
   initCompareControls();
+  document.querySelector('.date-quick-btn[data-days="all"]')?.classList.add('active');
   compareRender();
 }
 

@@ -1,13 +1,5 @@
 // ── PIH NUTRITION DASHBOARD — ANALYTICS RENDERING ──
 
-// ── DATA LOADING ──
-
-function loadDashboardData() {
-  const raw = sessionStorage.getItem('pih_nutrition_data');
-  if (!raw) return null;
-  try { return JSON.parse(raw); } catch { return null; }
-}
-
 // ── DATE RANGE ──
 
 function getDateRange() {
@@ -1513,8 +1505,10 @@ function render() {
 
 // ── INIT ──
 
-function init() {
-  _dashData = loadDashboardData();
+async function init() {
+  if (document.getElementById('compare-table-body')) return;
+
+  _dashData = await loadDashboardData();
 
   if (!_dashData) {
     document.getElementById('no-data-banner').style.display = 'block';

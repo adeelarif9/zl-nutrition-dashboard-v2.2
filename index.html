@@ -85,6 +85,7 @@
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<script src="js/storage.js"></script>
 <script src="js/parser.js"></script>
 <script src="js/shared.js"></script>
 <script>
@@ -193,18 +194,14 @@ loadBtn.addEventListener('click', async () => {
     const data = await parseFiles(pendingFiles);
     pendingFiles.forEach((_, i) => setFileStatus(i, 'ready', `Prêt ✓`));
 
-    try {
-      sessionStorage.setItem('pih_nutrition_data', JSON.stringify(data));
-    } catch (storageErr) {
-      // sessionStorage full — still navigate, analytics.js will re-parse if needed
-      console.warn('sessionStorage quota exceeded, proceeding without cache.');
-      sessionStorage.setItem('pih_nutrition_data', JSON.stringify({
-        meta: data.meta, cases: data.cases.slice(0, 5000), suppMonthly: data.suppMonthly
-      }));
-    }
+    loadBtnText.textContent = 'Sauvegarde locale… / Saving locally…';
+    const storageInfo = await saveDashboardData(data);
 
     const { caseCount, programCounts } = data.meta;
-    loadBtnText.textContent = `${caseCount} cas chargés — ouverture du tableau de bord…`;
+    const quotaText = storageInfo.estimateAfter?.quota
+      ? ` · stockage local ${formatBytes(storageInfo.estimateAfter.usage)} / ${formatBytes(storageInfo.estimateAfter.quota)}`
+      : '';
+    loadBtnText.textContent = `${caseCount} cas chargés${quotaText} — ouverture du tableau de bord…`;
 
     setTimeout(() => { window.location.href = 'analytics.html'; }, 700);
 
