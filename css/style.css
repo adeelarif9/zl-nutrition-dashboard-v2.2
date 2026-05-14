@@ -1110,6 +1110,107 @@ a { color: inherit; text-decoration: none; }
 }
 .export-btn-inline:hover { background: var(--green-light); border-color: var(--green); color: var(--green); }
 
+/* ── COMPARISON PAGE ── */
+.compare-control-card {
+  margin-bottom: 20px;
+}
+
+.compare-controls {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 12px;
+  margin-top: 16px;
+}
+
+.compare-field {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.compare-field span {
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  color: var(--gray-400);
+}
+
+.compare-field select {
+  width: 100%;
+  background: var(--gray-50);
+  border: 1px solid var(--gray-200);
+  border-radius: var(--radius);
+  color: var(--gray-700);
+  cursor: pointer;
+  font-family: var(--font);
+  font-size: 13px;
+  padding: 8px 10px;
+}
+
+.compare-field select:focus {
+  outline: none;
+  border-color: var(--pih-red);
+  box-shadow: 0 0 0 2px rgba(200,16,46,0.08);
+}
+
+.compare-table td {
+  white-space: nowrap;
+}
+
+.compare-group-cell {
+  color: var(--gray-700);
+  font-weight: 700;
+  max-width: 220px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.compare-chart {
+  margin-top: 14px;
+}
+
+.compare-bar-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 7px;
+}
+
+.compare-bar-label {
+  width: 120px;
+  color: var(--gray-500);
+  font-size: 11px;
+  overflow: hidden;
+  text-align: right;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.compare-bar-track {
+  background: var(--gray-100);
+  border-radius: 3px;
+  flex: 1;
+  height: 18px;
+  overflow: hidden;
+}
+
+.compare-bar-fill {
+  border-radius: 3px;
+  height: 100%;
+  opacity: 0.85;
+  transition: width 0.5s ease;
+}
+
+.compare-bar-value {
+  color: var(--gray-700);
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 700;
+  min-width: 44px;
+  text-align: right;
+}
+
 /* ── NO DATA STATES ── */
 .no-data-banner {
   text-align: center;

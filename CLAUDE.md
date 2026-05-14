@@ -25,6 +25,7 @@ python -m http.server 8080
 | `analytics.html` | Vue d'ensemble / Overview | `analytics` | Summary stats, admission trend, cohort outcomes, program origins, supplement gap, outcomes table |
 | `profiles.html` | Profils & Résultats / Profiles & Outcomes | `profiles` | Site performance, nutritional status, weight gain, patient profiles (age/sex/BF/vax), LOS, geographic |
 | `pathways.html` | Parcours & Qualité / Pathways & Quality | `pathways` | Patient trajectories, care pathway combinations, visit counts, data quality |
+| `compare.html` | Comparer / Compare | `compare` | Side-by-side comparisons by site, program, intervention type, sex, age group, and selected combined dimensions |
 
 The `activeId` string is passed to `buildNav(activeId)` in each page's inline `<script>` at the bottom.
 
@@ -94,6 +95,7 @@ Most render functions work on a flat **episodes** array (one entry per program e
   - `renderDataQuality(dqReport, episodes)` — missing/implausible value cards + outlier LOS and visit count cards
   - `generateReport(dashData, filters, episodes)` — opens a new printable HTML tab with summary stats, outcomes, site performance, and DQ summary
   - `exportCSV(rows, filename)` / `episodesToCSV(episodes)` / `sitePerformanceToCSV(episodes)` — CSV export. `render()` wires `#export-btn`, `#outcomes-export-btn`, `#site-export-btn`, and `#report-btn` after each render.
+- **`js/compare.js`** — Side-by-side comparison page logic. Loads the same `sessionStorage` dashboard data, reuses `getFilters()` and `getFilteredEpisodes()`, groups filtered episodes by the selected dimension, computes comparison metrics, renders the comparison table/charts, and exports comparison rows as CSV.
 - **`js/data.js`** — Synthetic demo/fallback data (not used when real CommCare data is loaded).
 - **`js/shared.js`** — `buildNav(activeId)` (4-link nav), `programTag`, `progressBar`, `renderBarChart`.
 
@@ -159,4 +161,3 @@ Key layout classes:
 - Each analytics page's `<script>` block is minimal (just `buildNav`); all logic lives in `analytics.js`.
 - `exampleExcelData/` contains real-format sample `.xlsx` files for testing the parser.
 - `.claude/` is in `.gitignore` — do not commit it.
-

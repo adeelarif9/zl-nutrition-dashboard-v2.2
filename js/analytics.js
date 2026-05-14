@@ -263,6 +263,9 @@ const ORIGINE_COLORS = {
 };
 
 function renderProgramFlow(episodes) {
+  const el = document.getElementById('flow-chart');
+  if (!el) return;
+
   const counts = {};
   for (const ep of episodes) {
     const o = ep.origine || '—';
@@ -278,7 +281,7 @@ function renderProgramFlow(episodes) {
     }));
 
   if (data.length === 0) {
-    document.getElementById('flow-chart').innerHTML = noDataHtml();
+    el.innerHTML = noDataHtml();
     return;
   }
   renderBarChart('flow-chart', data);
